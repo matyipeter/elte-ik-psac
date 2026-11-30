@@ -1,0 +1,83 @@
+= ELTE IK PSAC Kubernetes
+Peter Matyas <ckn7r8@inf.elte.hu>
+v1.0, 2026-11-02
+:toc: left
+:icons: font
+:source-highlighter: rogue
+
+== Kubernetes
+
+=== Basics
+
+Pod: smallest unit, encapsulates 1 or more containers
+
+Deployment: controller that declares how many identical copies (replicas) of a Pod should run
+
+StatefulSet: Similar to a Deployment, but built for stateful workloads like databases (e.g., MySQL)
+
+Service: A stable network abstraction. Since Pod IPs change dynamically when recreated, a Service provides a persistent IP and DNS entry
+
+ConfigMap: API object that stores non-sensitive configuration data as key-value pairs.
+
+=== Operations and Observability
+
+==== K9S: terminal tool
+
+
+==== Kubernetes Dashboard: Web based UI
+
+
+==== Helm: package manager
+
+To add the MySQL and Wordpress packages:
+
+[source, bash]
+----
+helm repo add bitnami https://charts.bitnami.com/bitnami
+helm repo update
+----
+
+=== Demo and using k8s
+
+==== Initializing k8s
+
+Starting minikube which will be in a docker container
+
+[source, bash]
+----
+minikube start --driver=docker
+----
+
+Enable the metrics server (enables CPU/memory metrics)
+
+[source, bash]
+----
+minikube addons enable metrics-server
+----
+
+Launch the dashboard
+
+[source, bash]
+----
+minikube dashboard
+----
+
+We can also use k9s by tpying: k9s into the terminal
+
+Create new namespace and add service to it
+
+Then we can use k9s to check it
+
+[source, bash]
+----
+helm install my-site bitnami/wordpress \
+  --create-namespace \
+  --namespace wp \
+  --set mariadb.enabled=true \
+  --set service.type=NodePort \
+  --set wordpressUsername=admin \
+  --set wordpressPassword=Password123! \
+  --set mariadb.auth.rootPassword=RootPassword123!
+
+k9s -n wp
+----
